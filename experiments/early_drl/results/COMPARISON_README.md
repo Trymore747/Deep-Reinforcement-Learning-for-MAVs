@@ -1,5 +1,8 @@
 # Navigation Algorithm Comparison: RRT vs A* vs PPO
 
+> **Not measured results.** The planner comparison numbers in this file are projected / expected values written during early prototyping. No logs of these runs exist, and they are not used as evidence for the R54 policy or the dissertation.
+
+
 This directory contains implementations of three different navigation algorithms for high-speed autonomous flight in dynamic environments.
 
 ## Algorithms Implemented

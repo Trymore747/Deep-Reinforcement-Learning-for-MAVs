@@ -12,11 +12,11 @@
 
 | Stage | What was done | Result |
 |---|---|---|
-| **Training** | TD3 agent trained for 5 000 episodes in a 100 m Gazebo tunnel with 25 dynamic obstacles | R54: **27.8% SR** (best policy, highest mean-reward) |
-| **Sim testing** | 10-episode real-world-scenario test (DARPA Tunnel Tile 5 geometry) | **60% SR**, avg speed 1.56 m/s |
-| **HITL** | 10 episodes on RDDRONE-FMUK66 (PX4 v1.12) with Gazebo-in-the-loop | **70% SR**, avg speed 1.68 m/s |
+| **Training** | TD3 agent trained for 5 000 episodes in a 100 m Gazebo tunnel with 25 dynamic obstacles | R54: **95.1% SR** over the 5 000 reported episodes (see [Training episodes](#training-episodes-which-5-000-and-why)) |
+| **Sim testing** | 10-episode real-world-scenario test (DARPA Tunnel Tile 5 geometry) | **60% SR**, mean speed 1.78 m/s (successful runs) |
+| **HITL** | 10 episodes on RDDRONE-FMUK66 (PX4 v1.12) with Gazebo-in-the-loop | **70% SR**, mean speed 1.77 m/s (successful runs), 1.68 m/s (all runs) |
 
-The policy generalises to a physical flight-controller with **no fine-tuning** — the HITL success rate exceeds the simulation baseline.
+The policy transfers to a physical flight controller with **no fine-tuning**. HITL (7/10) and the Tile 5 simulation test (6/10) are statistically indistinguishable at this sample size (Fisher's exact test, p = 1.0).
 
 ---
 
@@ -43,9 +43,8 @@ Deep-Reinforcement-Learning-for-MAVs/
 │       ├── benchmark_inference.py   ← measure policy inference latency
 │       └── results_r54/             ← training artefacts
 │           ├── r54_best.pth         ← TRAINED POLICY WEIGHTS (23 MB)
-│           ├── training_history_r54.json  ← full episode metrics
-│           ├── r54_dashboard.png    ← live training dashboard screenshot
-│           └── r54_final.png        ← final training summary plot
+│           ├── training_history_r54.log  ← raw per-episode log, all 5 545 episodes / 11 launches
+│           └── monitor_r54.log      ← raw Q / critic / actor loss snapshots
 │
 ├── uav_simulator/                   ← Gazebo UAV simulator (ROS 2 package)
 │   ├── worlds/tunnel/               ← all Gazebo .world files
@@ -90,26 +89,25 @@ Deep-Reinforcement-Learning-for-MAVs/
     ├── plot1_average_speed.png      ← thesis figure: avg speed per run
     ├── plot2_success_rate.png       ← thesis figure: SR per run
     ├── plot3_episode_reward.png
-    ├── plot4_Q_value_and_noise.png
+    ├── plot4_Q_value.png             ← Q from monitor snapshots (not interpolated)
     ├── plot5_collision_and_avoidance.png
     ├── plot6_actor_and_critic_loss.png
     ├── R54_Training_Dashboard_Overview.png
-    ├── R54_Cleaned_5000_Episodes.xlsx    ← full training log (5 000 eps)
-    ├── R54_Full_Process_Documentation.docx
-    ├── build_final_results.py            ← regenerate final plots
-    ├── build_thesis_plots.py
+    ├── R54_Cleaned_5000_Episodes.xlsx    ← the 5 000 reported episodes + the 545 excluded, with reasons
+    ├── build_final_results.py            ← regenerates all training plots + xlsx from the raw logs
     └── testing/
         ├── run_test_r54_realworld.py     ← 10-ep real-world-scenario test
-        ├── run_test_r54.py               ← training-world test
-        ├── run_crossval_r54.py           ← 5-level noise cross-validation
+        ├── run_test_r54.py               ← held-out-world test (retries until success)
+        ├── run_crossval_r54.py           ← observation-withholding test (5 conditions × 1 episode)
         ├── run_demo_10flights.py         ← demonstration run
         ├── R54_RealWorld_TunnelTile5_20260905/   ← real-world test results
         │   ├── 01_episode_outcomes.png
         │   ├── ...09_summary_dashboard.png
         │   ├── r54_realworld_summary.xlsx
         │   └── test_r54_realworld_attempt*.csv
-        ├── cross_validation/             ← 5-level noise CV results
-        ├── plots_testing/Actual/         ← per-episode telemetry plots
+        ├── cross_validation/             ← observation-withholding results (5/5 timed out)
+        ├── Actual Cross validation/      ← K-fold spawn-offset test, 0/15 (90 s timeout)
+        ├── plots_testing/Actual/         ← telemetry of the single runs A (A_*) and B/C (BC_*)
         └── R54_final_test_results.xlsx
 ```
 
@@ -210,34 +208,77 @@ The drone model is a quadrotor with a depth camera (simulated via ray-cast senso
 
 | Metric | Value |
 |---|---|
-| Final success rate | 27.8% |
-| Best episode distance | 103.1 m (full tunnel + return) |
-| Average speed at convergence | 2.59 m/s |
+| Success rate | 95.1% (4 754 / 5 000; Wilson 95% CI 94.4–95.6%) |
+| Success rate, last 500 episodes | 94.8% (CI 92.5–96.4%) |
+| Collision-free episodes | 54.2% |
+| Mean **peak** speed per episode | 2.54 m/s |
+| Mean **mission-average** speed, successful episodes | 1.61 m/s (188 m round trip / duration) |
+| Median successful mission time | 117 s (fastest 97 s) |
+| Final curriculum stage | 5.0 m/s |
 | Policy file | `src/tunnel_drl/results_r54/r54_best.pth` |
 
-![Training dashboard](src/tunnel_drl/results_r54/r54_dashboard.png)
+Raw logs: `src/tunnel_drl/results_r54/training_history_r54.log` (per episode) and `monitor_r54.log` (Q / loss snapshots). All figures and the spreadsheet are regenerated by `python "Final Results/build_final_results.py"`.
+
+> The 27.8% figure that appeared here in an earlier version was the success rate of **R53**, a previous run, and was copied in error.
+
+![Training dashboard](Final%20Results/R54_Training_Dashboard_Overview.png)
+
+#### Training episodes: which 5 000, and why
+
+Training was interrupted several times (crashes / restarts). Each relaunch reset the mission counter to M00001, and one interruption left NUL bytes in the log (line 5531), so the log contains **5 545 episodes in 11 launch segments**:
+
+| Log lines | Episodes | What they are | Success rate |
+|---|---|---|---|
+| 1–545 | 545 | 8 short launches before the main run, each interrupted | 82.2% |
+| 546–5519 | 4 974 | Main continuous run | 95.1% |
+| 5520–5545 | 26 | 2 short resumptions after the main run | 84.6% |
+
+The reported 5 000 episodes are **log lines 546–5545: the final 5 000 episodes in chronological order**. The rule depends only on when an episode ran, not on its outcome or speed. For reference, all 5 545 episodes give 93.8% SR. The excluded 545 are listed in the spreadsheet's `Excluded 545` sheet.
+
+> An earlier version of `build_final_results.py` kept the 5 000 *fastest* episodes and filled Q / loss curves with a polynomial fit. Both were removed: selection is now chronological, and Q / loss are plotted only where the monitor log recorded them. Exploration noise was never logged, so it is no longer plotted.
+
+#### Cross-validation in the training world (0/15)
+
+The 5-fold cross-validation (`Final Results/testing/Actual Cross validation/`) recorded 0/15 complete missions. Its episode timeout was **90 s**, but the fastest successful training mission took 97 s (median 117 s), so no episode could have completed the round trip within that limit. The 0/15 therefore says nothing about mission success. The test does show a real weakness: the vehicle stalled against obstacles early (mean time to first stall 31 s), reaching 47.4 ± 29.1 m of the 95 m outbound leg, and progress depended on the starting lateral offset (fold-to-fold CoV 0.29). Raw data: `Final Results/testing/Actual Cross validation/run_20260824_173821/`.
 
 ### Simulation Testing (real-world scenario, 10 episodes)
 
 | Metric | Value |
 |---|---|
 | Success rate | 6 / 10 = **60%** |
-| Average speed | 1.56 m/s |
+| Mean speed, successful runs | 1.78 m/s |
+| Outcomes | 6 SUCCESS, 2 STUCK, 1 TIMEOUT, 1 CRASH_ALT |
 | Environment | DARPA Tunnel Tile 5 geometry, 5 m corridor |
 | Date | 2026-09-05 |
 
 ![Episode outcomes](Final%20Results/testing/R54_RealWorld_TunnelTile5_20260905/01_episode_outcomes.png)
+
+### Single-run tests A, B, C (`Final Results/testing/R54_final_test_results.xlsx`)
+
+Each of these is one representative successful run, not a success rate:
+
+| Test | Setup | Run shown | Whole campaign |
+|---|---|---|---|
+| A | Native sim, held-out 20-obstacle world | SUCCESS, 99.7 s | 8 / 60 logged attempts (13%); script retries until success |
+| B | PX4 SITL + MAVROS, held-out world | SUCCESS, 76.7 s | 2 / 14 sessions (14%) |
+| C | PX4 SITL + MAVROS, training world | SUCCESS, 80.6 s | 1 / 1 session |
+
+In the PX4 tests, depth readings under 0.85 m are discarded (`DEPTH_MIN_CLIP` in `run_test_px4.py`), so the reported minimum depth (~0.85 m) and zero collisions are limits of the logging, not measured clearance. Success-rate claims rest on the fixed 10-episode campaigns: Tile 5 (6/10) and HITL (7/10).
 
 ### Hardware-in-the-Loop (RDDRONE-FMUK66, PX4 v1.12)
 
 | Metric | Value |
 |---|---|
 | Success rate | 7 / 10 = **70%** |
-| Average speed (EKF-corrected) | 1.68 m/s |
-| Best episode speed | A09: peak 2.909 m/s, avg 2.113 m/s |
+| Mean speed, all runs | 1.68 m/s |
+| Mean speed, successful runs | 1.77 m/s |
+| Fastest mission | A10, 96.9 s |
+| Highest logged peak speed | A01, 2.909 m/s |
 | Flight controller | RDDRONE-FMUK66 (NXP Kinetis K66, ARM Cortex-M4) |
 | HITL bridge | HIL_STATE_QUATERNION @ 50 Hz via MAVROS |
 | Date | 2026-09-12 |
+
+> **Speed correction.** In A03, A05 and A09 the flight controller's EKF velocity diverged, so the summary JSON logs impossible speeds (38–48 m/s). For those three runs, speed is taken from the logged position track instead. All HITL speeds above use this correction, as in the dissertation.
 
 ![HITL metrics](Hardware%20in%20the%20Loop/results/hitl_r54_10ep_20260912_142246_metrics.png)
 

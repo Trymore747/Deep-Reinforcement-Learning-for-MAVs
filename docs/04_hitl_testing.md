@@ -133,12 +133,15 @@ This generates 5 publication-quality PNG figures and an Excel workbook in `Hardw
 | Metric | Value |
 |---|---|
 | Success rate | **7 / 10 = 70%** |
-| Average speed (corrected) | 1.68 m/s |
-| Best episode (A10) | 96.9 s, 0 collisions, peak speed 1.57 m/s |
-| Best speed episode (A09) | avg 2.113 m/s, peak **2.909 m/s** |
+| Mean speed, all runs (corrected) | 1.68 m/s |
+| Mean speed, successful runs (corrected) | 1.77 m/s |
+| Fastest mission (A10) | 96.9 s, 0 collision steps |
+| Highest logged peak speed (A01) | 2.909 m/s |
 | Timeout episodes | A02 (+0.20 m spawn Y), A04 (+0.10 m), A08 (+0.15 m) |
 
-**Key finding:** All 3 timeout episodes had positive spawn Y offsets (pushing the drone toward the denser obstacle zone at 70–90 m). This indicates a systematic vulnerability to rightward lateral bias at episode start.
+**Observation:** all 3 timeouts (A02 +0.20 m, A04 +0.10 m, A08 +0.15 m) had positive spawn offsets, but two positive-offset runs also succeeded (A06 +0.30 m, A10 +0.05 m), so 10 episodes cannot establish a lateral-bias effect. In each timeout the vehicle stalled against obstacles in the 72–86 m section while the commanded position kept advancing (set-point wind-up).
+
+**Speed correction:** in A03, A05 and A09 the EKF velocity diverged and the summary JSON logs 38–48 m/s; speeds for those runs are computed from the logged position track.
 
 ![HITL trajectories](../Hardware%20in%20the%20Loop/results/hitl_r54_10ep_20260912_142246_trajectories.png)
 

@@ -1,0 +1,84 @@
+======================================================================
+  R54 PROPER K-FOLD CROSS-VALIDATION REPORT
+  Timestamp: 20260824_180330
+  World: tunnel_100m_dynamic_25.world  (training domain, 25 obstacles)
+  Policy: r54_best.pth  |  Drone: native CERLAB simulator
+  K=5 folds × 3 episodes = 15 total episodes
+  Episode timeout: 90 s
+======================================================================
+
+CROSS-VALIDATION METHODOLOGY
+----------------------------------------
+  1. Temporal Autocorrelation Guard:
+     Episodes are treated as atomic units.  Folds are contiguous
+     temporal blocks — fold 0 runs before fold 1, etc.  No timestep
+     shuffling; no future state can leak into an earlier fold.
+
+  2. Spatial Leakage Guard:
+     Each fold uses a different set of lateral starting offsets
+     so the policy is evaluated at five distinct spatial conditions,
+     not just the single y=0 position used during training.
+
+  3. Closed-Loop Dynamics:
+     Every episode is a live interaction with the Gazebo physics
+     engine.  No replay, no open-loop inference.
+
+FOLD-LEVEL RESULTS
+----------------------------------------
+  Fold 0  (start_y ∈ ['-0.30', '+0.00', '+0.30']):
+    SR=0%  max_fwd=32.1±18.1m  spd=1.46±0.11m/s  col=2.3±1.2  time_stuck=12.1±10.6s
+  Fold 1  (start_y ∈ ['-0.20', '+0.05', '+0.20']):
+    SR=0%  max_fwd=51.0±32.8m  spd=1.61±0.17m/s  col=3.0±1.0  time_stuck=32.0±16.2s
+  Fold 2  (start_y ∈ ['-0.15', '+0.00', '+0.15']):
+    SR=0%  max_fwd=34.3±18.6m  spd=1.90±0.58m/s  col=1.0±0.0  time_stuck=21.8±9.2s
+  Fold 3  (start_y ∈ ['-0.25', '-0.05', '+0.25']):
+    SR=0%  max_fwd=62.0±42.6m  spd=2.36±1.46m/s  col=3.0±2.0  time_stuck=45.4±39.9s
+  Fold 4  (start_y ∈ ['+0.10', '+0.00', '-0.10']):
+    SR=0%  max_fwd=57.6±35.4m  spd=1.61±0.16m/s  col=4.7±2.5  time_stuck=43.9±34.5s
+
+PER-EPISODE RESULTS
+----------------------------------------
+    Ep  Fold      y0      Result   MaxFwd(m)   Spd(m/s)   ColEv   Stuck(s)
+     0  F0E0   -0.30     TIMEOUT        49.2       1.39       3        1.5
+     1  F0E1   +0.00     TIMEOUT        13.1       1.40       1       12.2
+     2  F0E2   +0.30     TIMEOUT        33.9       1.59       3       22.6
+     3  F1E0   -0.20     TIMEOUT        13.2       1.42       3       13.3
+     4  F1E1   +0.05     TIMEOUT        70.0       1.69       2       41.6
+     5  F1E2   +0.20     TIMEOUT        70.0       1.73       4       41.2
+     6  F2E0   -0.15     TIMEOUT        13.2       1.47       1       11.4
+     7  F2E1   +0.00     TIMEOUT        42.1       1.67       1       24.9
+     8  F2E2   +0.15     TIMEOUT        47.7       2.55       1       29.0
+     9  F3E0   -0.25     TIMEOUT        77.1       4.01       3       32.5
+    10  F3E1   -0.05     TIMEOUT        14.0       1.27       1       13.5
+    11  F3E2   +0.25     TIMEOUT        95.0       1.80       5       90.2
+    12  F4E0   +0.10     TIMEOUT        24.9       1.43       5       15.8
+    13  F4E1   +0.00     TIMEOUT        95.2       1.73       7       82.4
+    14  F4E2   -0.10     TIMEOUT        52.9       1.67       2       33.4
+
+AGGREGATE CROSS-VALIDATION STATISTICS
+----------------------------------------
+  Max forward progress : 47.4 ± 29.1 m   95% CI [33.7, 61.4]
+  Outbound completion  : 50 ± 31 %   95% CI [35, 65]
+  Avg moving speed     : 1.79 ± 0.69 m/s   95% CI [1.52, 2.15]
+  Time to stuck        : 31.0 ± 25.3 s   95% CI [19.7, 44.2]
+  Collision events     : 2.8 ± 1.8   95% CI [1.9, 3.8]
+  Min obstacle dist    : 0.069 ± 0.030 m   95% CI [0.056, 0.085]
+  Success rate         : 0%   95% Binomial CI [0.0%, 21.8%]
+  Fold-to-fold CV (σ/μ): 0.286  (< 0.20 = consistent policy)
+  Composite CV score   : 0.467  (0–1 scale)
+
+INTERPRETATION
+----------------------------------------
+  ✗ Fold-to-fold variance is ELEVATED — performance depends on
+    the starting lateral position (spatial sensitivity detected).
+
+LIMITATIONS
+----------------------------------------
+  • Single world: only the 25-obstacle training world was tested.
+    True domain generalisation requires repeating on held-out worlds
+    (e.g. tunnel_100m_dynamic_30.world — never seen during training).
+  • No recovery mechanism: the policy has no reverse/hover-escape,
+    so all episodes terminate at the first impassable obstacle cluster.
+  • 15 episodes gives adequate CI estimates but not statistical power
+    to detect small performance differences between folds.
+======================================================================

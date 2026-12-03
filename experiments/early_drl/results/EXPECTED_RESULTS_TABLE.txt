@@ -1,3 +1,6 @@
+NOTE: NOT MEASURED. These are expected/projected values written during early prototyping.
+No logs of these runs exist; they are not evidence for the R54 policy or the dissertation.
+
 ================================================================================
 EXPECTED RESULTS - NAVIGATION ALGORITHM COMPARISON
 RRT vs A* vs PPO vs High-Speed DRL

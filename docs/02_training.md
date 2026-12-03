@@ -35,7 +35,8 @@ python3 src/tunnel_drl/tunnel_td3_r54.py
 Training creates `src/tunnel_drl/results_r54/` and saves:
 - `r54_ep<N>.pth` — policy checkpoint every 10 episodes
 - `r54_best.pth` — best policy seen so far (by cumulative reward)
-- `training_history_r54.json` — full episode log (reward, speed, collisions, SR)
+- `training_history_r54.log` — one line per episode (reward, distance, peak speed, collisions, duration, SR, stage, event)
+- `training_history_r54.json` — live state of the *current launch only* (overwritten on every restart; not a full history)
 
 ### Key Hyperparameters (in `tunnel_td3_r54.py`)
 
@@ -82,13 +83,14 @@ This polls `training_history_r54.json` and renders a live dashboard every 30 s.
 
 | Metric | Value |
 |---|---|
-| Total episodes | 5 000 |
-| Final success rate | 27.8% |
-| Best episode distance | 103.1 m |
-| Average speed at convergence | 2.59 m/s |
+| Reported episodes | 5 000 (final 5 000 in chronological order; see main README) |
+| Success rate | 95.1% (4 754 / 5 000) |
+| Success rate, last 500 episodes | 94.8% |
+| Mean peak speed per episode | 2.54 m/s |
+| Mean mission-average speed, successful episodes | 1.61 m/s |
 | Best policy checkpoint | `r54_best.pth` |
 
-![Training final plot](../src/tunnel_drl/results_r54/r54_final.png)
+![Training dashboard](../Final%20Results/R54_Training_Dashboard_Overview.png)
 
 ---
 

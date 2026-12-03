@@ -1,0 +1,152 @@
+{
+  "global": {
+    "max_fwd_m_mean": 47.425,
+    "max_fwd_m_std": 29.08,
+    "max_fwd_m_ci": [
+      33.7414,
+      61.4442
+    ],
+    "outbound_pct_mean": 49.913,
+    "outbound_pct_std": 30.59,
+    "outbound_pct_ci": [
+      35.2508,
+      65.1888
+    ],
+    "avg_spd_moving_mean": 1.787,
+    "avg_spd_moving_std": 0.685,
+    "avg_spd_moving_ci": [
+      1.5221,
+      2.1455
+    ],
+    "time_to_stuck_s_mean": 31.033,
+    "time_to_stuck_s_std": 25.272,
+    "time_to_stuck_s_ci": [
+      19.7265,
+      44.1892
+    ],
+    "col_events_mean": 2.8,
+    "col_events_std": 1.821,
+    "col_events_ci": [
+      1.9333,
+      3.8
+    ],
+    "near_miss_events_mean": 5.867,
+    "near_miss_events_std": 4.324,
+    "near_miss_events_ci": [
+      3.6667,
+      8.0
+    ],
+    "min_depth_m_mean": 0.069,
+    "min_depth_m_std": 0.03,
+    "min_depth_m_ci": [
+      0.0557,
+      0.0849
+    ],
+    "success_rate": 0.0,
+    "n_success": 0,
+    "n_total": 15,
+    "sr_ci": [
+      0.0,
+      0.218
+    ],
+    "fwd_cv": 0.2864,
+    "cv_score": 0.4671
+  },
+  "fold_stats": [
+    {
+      "max_fwd_m_mean": 32.067,
+      "max_fwd_m_std": 18.112,
+      "outbound_pct_mean": 33.733,
+      "outbound_pct_std": 19.069,
+      "avg_spd_moving_mean": 1.461,
+      "avg_spd_moving_std": 0.114,
+      "time_to_stuck_s_mean": 12.1,
+      "time_to_stuck_s_std": 10.55,
+      "col_events_mean": 2.333,
+      "col_events_std": 1.155,
+      "near_miss_events_mean": 3.0,
+      "near_miss_events_std": 2.646,
+      "min_depth_m_mean": 0.079,
+      "min_depth_m_std": 0.042,
+      "success_rate": 0.0,
+      "n_success": 0,
+      "n_episodes": 3
+    },
+    {
+      "max_fwd_m_mean": 51.04,
+      "max_fwd_m_std": 32.805,
+      "outbound_pct_mean": 53.767,
+      "outbound_pct_std": 34.526,
+      "avg_spd_moving_mean": 1.61,
+      "avg_spd_moving_std": 0.169,
+      "time_to_stuck_s_mean": 32.033,
+      "time_to_stuck_s_std": 16.225,
+      "col_events_mean": 3.0,
+      "col_events_std": 1.0,
+      "near_miss_events_mean": 6.667,
+      "near_miss_events_std": 4.041,
+      "min_depth_m_mean": 0.053,
+      "min_depth_m_std": 0.001,
+      "success_rate": 0.0,
+      "n_success": 0,
+      "n_episodes": 3
+    },
+    {
+      "max_fwd_m_mean": 34.343,
+      "max_fwd_m_std": 18.551,
+      "outbound_pct_mean": 36.167,
+      "outbound_pct_std": 19.515,
+      "avg_spd_moving_mean": 1.896,
+      "avg_spd_moving_std": 0.576,
+      "time_to_stuck_s_mean": 21.767,
+      "time_to_stuck_s_std": 9.209,
+      "col_events_mean": 1.0,
+      "col_events_std": 0.0,
+      "near_miss_events_mean": 2.0,
+      "near_miss_events_std": 1.0,
+      "min_depth_m_mean": 0.08,
+      "min_depth_m_std": 0.046,
+      "success_rate": 0.0,
+      "n_success": 0,
+      "n_episodes": 3
+    },
+    {
+      "max_fwd_m_mean": 62.027,
+      "max_fwd_m_std": 42.571,
+      "outbound_pct_mean": 65.3,
+      "outbound_pct_std": 44.818,
+      "avg_spd_moving_mean": 2.362,
+      "avg_spd_moving_std": 1.456,
+      "time_to_stuck_s_mean": 45.4,
+      "time_to_stuck_s_std": 39.944,
+      "col_events_mean": 3.0,
+      "col_events_std": 2.0,
+      "near_miss_events_mean": 9.333,
+      "near_miss_events_std": 5.132,
+      "min_depth_m_mean": 0.079,
+      "min_depth_m_std": 0.038,
+      "success_rate": 0.0,
+      "n_success": 0,
+      "n_episodes": 3
+    },
+    {
+      "max_fwd_m_mean": 57.647,
+      "max_fwd_m_std": 35.39,
+      "outbound_pct_mean": 60.6,
+      "outbound_pct_std": 37.153,
+      "avg_spd_moving_mean": 1.608,
+      "avg_spd_moving_std": 0.162,
+      "time_to_stuck_s_mean": 43.867,
+      "time_to_stuck_s_std": 34.512,
+      "col_events_mean": 4.667,
+      "col_events_std": 2.517,
+      "near_miss_events_mean": 8.333,
+      "near_miss_events_std": 4.163,
+      "min_depth_m_mean": 0.055,
+      "min_depth_m_std": 0.004,
+      "success_rate": 0.0,
+      "n_success": 0,
+      "n_episodes": 3
+    }
+  ]
+}

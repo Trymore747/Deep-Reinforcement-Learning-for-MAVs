@@ -12,12 +12,12 @@ Key files:
 - `px4_tunnel_gym_env.py` — final Gym wrapper
 
 ## early_drl/
-First-generation DRL navigation scripts using the CERLAB simulator, written before the v5/v6 TD3 architecture. Includes world files and comparative study notes.
+First-generation DRL navigation scripts using the CERLAB simulator, written before the v5/v6 TD3 architecture. Includes world files and comparative study notes. The planner-comparison tables in `early_drl/results/` (A*, RRT, PPO, "high-speed DRL") are projected values from early prototyping, not measured runs; no logs exist for them.
 
 Key files:
 - `drl_agent.py` — early TD3/PPO agent
 - `drl_navigation_node.py` — ROS 2 navigation node
-- `compare_planners.py` — A* vs DRL benchmark
+- `compare_planners.py` — A* vs DRL benchmark script (no result logs in this repository)
 - `worlds/` — 10 early tunnel world files
 
 ## early_results_plots/

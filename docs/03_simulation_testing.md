@@ -11,7 +11,7 @@ All scripts are in `Final Results/testing/`.
 | Script | Purpose |
 |---|---|
 | `run_test_r54_realworld.py` | 10-episode test in real-world tunnel geometry |
-| `run_test_r54.py` | Test in the training world (`tunnel_100m_dynamic_25`) |
+| `run_test_r54.py` | Test in the held-out world (`tunnel_100m_dynamic_20`); retries until one success (up to 16 attempts) |
 | `run_crossval_r54.py` | 5-level noise cross-validation |
 | `run_demo_10flights.py` | Visual demonstration run (publishes to RViz) |
 
@@ -36,25 +36,29 @@ Results are saved to `Final Results/testing/R54_RealWorld_TunnelTile5_20260905/`
 
 ### Results (2026-09-05)
 
+Values below are copied from `test_r54_realworld_10ep_summary_20260905_111452.json`.
+
 | Metric | Value |
 |---|---|
-| Success rate | **6 / 10 = 60%** |
-| Average speed | 1.56 m/s |
-| Min obstacle clearance | 0.06 m |
-| Near-miss events | 38 total across 10 episodes |
+| Success rate | **6 / 10 = 60%** (Wilson 95% CI 31–83%) |
+| Mean speed, successful runs | 1.78 m/s (logged mean speed) |
+| Closest obstacle approach | 0.051 m (A05) |
+| Near-miss events | 855 total across 10 episodes |
 
-| Episode | Result | Duration (s) | Speed (m/s) |
-|---|---|---|---|
-| A01 | SUCCESS | 101.2 | 1.61 |
-| A02 | SUCCESS | 98.4  | 1.72 |
-| A03 | TIMEOUT | 150.0 | 1.43 |
-| A04 | SUCCESS | 103.7 | 1.58 |
-| A05 | SUCCESS | 99.1  | 1.69 |
-| A06 | TIMEOUT | 150.0 | 1.38 |
-| A07 | SUCCESS | 105.6 | 1.52 |
-| A08 | TIMEOUT | 150.0 | 1.41 |
-| A09 | TIMEOUT | 150.0 | 1.45 |
-| A10 | SUCCESS | 97.3  | 1.78 |
+| Episode | Result | Duration (s) | Mean speed (m/s) | Collision steps | Min depth (m) |
+|---|---|---|---|---|---|
+| A01 | SUCCESS | 101.5 | 1.73 | 16 | 0.194 |
+| A02 | SUCCESS | 100.2 | 1.82 | 5 | 0.186 |
+| A03 | STUCK | 59.9 | 1.12 | 217 | 0.052 |
+| A04 | SUCCESS | 110.0 | 1.68 | 53 | 0.179 |
+| A05 | STUCK | 100.4 | 1.12 | 407 | 0.051 |
+| A06 | SUCCESS | 99.7 | 1.83 | 4 | 0.192 |
+| A07 | SUCCESS | 100.7 | 1.81 | 20 | 0.183 |
+| A08 | TIMEOUT | 120.1 | 0.86 | 41 | 0.076 |
+| A09 | CRASH_ALT | 116.0 | 0.14 | 421 | 0.084 |
+| A10 | SUCCESS | 99.9 | 1.82 | 6 | 0.183 |
+
+A05's logged peak speed (21.3 m/s) is a single-sample artefact during a stuck episode, not a real flight speed.
 
 Result plots are in `Final Results/testing/R54_RealWorld_TunnelTile5_20260905/`:
 
@@ -62,16 +66,19 @@ Result plots are in `Final Results/testing/R54_RealWorld_TunnelTile5_20260905/`:
 
 ---
 
-## Cross-Validation (5 Noise Levels)
+## Observation-withholding test (training world)
 
-Tests robustness to domain-randomisation noise (σ in {0.00, 0.02, 0.04, 0.06, 0.08}).
+`run_crossval_r54.py` runs the policy once under each of five observation conditions, with selected state dimensions set to zero (L0 full state; L1 no vertical depth; L2 no velocity; L3 horizontal depth sectors only; L4 no depth).
 
 ```bash
-python3 "Final Results/testing/run_crossval_r54.py" \
-    --policy src/tunnel_drl/results_r54/r54_best.pth
+python3 "Final Results/testing/run_crossval_r54.py"
 ```
 
-Results: `Final Results/testing/cross_validation/`
+Results (`Final Results/testing/cross_validation/crossval_summary_20260824_172337.json`): **all five episodes, including L0 full observation, timed out at 200 s** without completing the mission. With one episode per condition, this test cannot rank the conditions.
+
+## K-fold spawn-offset test (training world)
+
+`Actual Cross validation/run_proper_crossval_r54.py`: 5 folds × 3 episodes with different starting lateral offsets, 90 s timeout. Result: 0/15 complete missions. Because the fastest successful training mission took 97 s, no episode could finish within 90 s, so the useful measures are forward progress (47.4 ± 29.1 m of 95 m) and time to first stall (31 ± 25 s). Raw data: `Actual Cross validation/run_20260824_173821/`.
 
 ---
 
@@ -83,7 +90,7 @@ After a test run, generate plots with:
 python3 "Final Results/build_final_results.py"
 ```
 
-This reads the CSV episode logs and produces the 6 thesis-quality plots in `Final Results/`.
+This reads `src/tunnel_drl/results_r54/training_history_r54.log` and `monitor_r54.log` and regenerates the six training plots, the dashboard and `R54_Cleaned_5000_Episodes.xlsx` in `Final Results/`. Test results are plotted by the test scripts themselves.
 
 ---
 
